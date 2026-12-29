@@ -1,190 +1,48 @@
-# DropQuery - AI Water Usage Tracker
+# DropQuery (EcoForge)
 
-A Chrome extension that tracks and visualizes water usage from AI model queries (ChatGPT, Gemini, etc.) with positive reinforcement to promote sustainable AI usage.
+A Chrome extension that estimates how much water your AI queries use, and shows it as a bottle that fills up while you chat.
 
-## Features
+## What it does
 
-- 💧 **Real-time Water Usage Tracking**: Monitors queries to ChatGPT, Gemini, and other AI models
-- 📊 **Personalized Dashboard**: Calculates your average usage based on an initial survey
-- 🎯 **Positive Reinforcement**: Shows how your water savings compare to children, animals, and communities in need
-- 🎨 **Interactive UI**: Draggable water bottle and usage square with smooth animations
-- 📈 **Usage Analytics**: Track daily, weekly, and total water usage
-- 🔔 **Smart Notifications**: Get notified about your usage patterns
-- ☁️ **Cloud Sync**: Data synced to Supabase for collective impact tracking
+- **Tracks queries** on ChatGPT, Gemini, Claude, Perplexity, Copilot and other AI sites
+- **Shows usage on the page** with a draggable water bottle and a query counter
+- **Dashboard popup** with today's, this week's and total usage compared to your average
+- **Usage summaries** as daily, weekly or yearly notifications
+- **Optional cloud sync** to your own Supabase project for a shared total
 
-## Installation
+## Install
 
-1. Clone this repository:
-```bash
-git clone git@github.com:Jaja-626/EcoForge.git
-cd EcoForge
-```
+1. Clone the repo:
+   ```bash
+   git clone https://github.com/ithlambelle/EcoForge.git
+   ```
+2. Open `chrome://extensions/` and turn on **Developer mode**.
+3. Click **Load unpacked** and pick the `EcoForge` folder.
+4. Click the DropQuery icon, fill in the short survey, then open an AI chat.
 
-2. **Create Extension Icons** (required):
-   - Open `create-icons.html` in your browser
-   - Click the download buttons to generate `icon16.png`, `icon48.png`, and `icon128.png`
-   - Place these files in the `icons/` folder
-   - Alternatively, create custom icons using design tools (see `icons/README.md`)
+Everything is stored in your browser unless you turn on cloud sync.
 
-3. **Set up Supabase**:
-   - Go to your Supabase project dashboard
-   - Open the SQL Editor
-   - Run the SQL commands from `supabase-schema.sql` to create the necessary tables
+## How the estimate works
 
-4. **Load Extension in Chrome**:
-   - Open Chrome and navigate to `chrome://extensions/`
-   - Enable "Developer mode" (toggle in top right)
-   - Click "Load unpacked" and select the extension directory
-   - The extension should now appear in your extensions list
+Each query counts as roughly 0.26 to 0.32 ml, depending on the model. These are rough estimates, not measurements. The per-model numbers are in `content.js`.
 
-5. **First Use**:
-   - Click the extension icon in your Chrome toolbar
-   - Complete the initial survey
-   - Start using ChatGPT or Gemini - the extension will automatically track your usage!
+## Cloud sync (optional)
 
-## Setup
+1. Create a [Supabase](https://supabase.com) project and run `supabase-schema.sql` in its SQL editor.
+2. Put your project URL and **publishable** key at the top of `background.js`.
 
-### Supabase Configuration
+Never put a secret or `service_role` key in an extension, because anyone who installs it can read it. The schema lets clients add rows and read the collective total, but not read or change anyone's answers or queries.
 
-The extension requires Supabase tables to be set up. Create the following tables:
+## Project layout
 
-#### Users Table
-```sql
-CREATE TABLE users (
-  user_id TEXT PRIMARY KEY,
-  survey_answers JSONB,
-  average_usage INTEGER,
-  created_at TIMESTAMP DEFAULT NOW(),
-  updated_at TIMESTAMP DEFAULT NOW()
-);
-```
+| Path | What it is |
+|---|---|
+| `manifest.json` | Extension manifest (Manifest V3) |
+| `content.js`, `content.css` | Query detection and the on-page bottle and counter |
+| `fetch-hook.js` | Network request hook |
+| `popup.*` | Survey and dashboard |
+| `background.js` | Notifications and optional Supabase sync |
+| `supabase-schema.sql` | Tables, trigger and access rules |
+| `docs/` | Development notes |
 
-#### Queries Table
-```sql
-CREATE TABLE queries (
-  id SERIAL PRIMARY KEY,
-  user_id TEXT REFERENCES users(user_id),
-  model TEXT,
-  water_usage INTEGER,
-  timestamp TIMESTAMP DEFAULT NOW()
-);
-```
-
-#### Collective Totals Table
-```sql
-CREATE TABLE collective_totals (
-  id SERIAL PRIMARY KEY,
-  total_usage INTEGER DEFAULT 0,
-  updated_at TIMESTAMP DEFAULT NOW()
-);
-```
-
-## Usage
-
-1. **Initial Survey**: Complete the survey when you first open the extension
-   - How often you use AI models
-   - Your awareness of water usage
-   - Purpose of AI usage
-   - Screen time
-
-2. **Tracking**: The extension automatically tracks:
-   - ChatGPT queries
-   - Gemini queries
-   - Other AI model interactions
-
-3. **Visual Feedback**: 
-   - Rounded square shows query count and water usage
-   - Water bottle fills up as you use AI (500ml or 1 gallon based on your average)
-   - Messages appear showing your impact
-
-4. **Dashboard**: Click the extension icon to see:
-   - Today's usage
-   - Weekly usage
-   - Total usage
-   - Comparison to your average
-   - Positive/negative reinforcement messages
-
-## Water Usage Calculation
-
-The extension estimates water usage based on:
-- Query length and complexity
-- AI model type
-- Research-based calculations (to be refined)
-
-Current estimates:
-- Base query: ~20-50ml
-- Additional usage based on text length
-- Model-specific multipliers
-
-## Development
-
-### Project Structure
-
-```
-waterer/
-├── manifest.json          # Extension manifest
-├── popup.html            # Extension popup UI
-├── popup.css             # Popup styles
-├── popup.js              # Popup logic and survey
-├── content.js            # Content script for tracking
-├── content.css           # Styles for injected UI
-├── background.js         # Service worker for Supabase
-├── icons/                # Extension icons
-└── README.md            # This file
-```
-
-### Making Changes
-
-1. Create a new branch:
-```bash
-git checkout -b feature/your-feature-name
-```
-
-2. Make your changes (use lowercase comments)
-
-3. Test the extension:
-   - Reload the extension in `chrome://extensions/`
-   - Test on ChatGPT, Gemini, etc.
-
-4. Commit and push:
-```bash
-git add .
-git commit -m "your commit message"
-git push origin feature/your-feature-name
-```
-
-## Supabase API
-
-The extension uses Supabase for:
-- Storing user survey data
-- Tracking individual queries
-- Maintaining collective water usage totals
-- Syncing data across devices
-
-**Important**: The API key in `background.js` should be kept secure and not shared publicly.
-
-## Future Enhancements
-
-- [ ] Research-based water usage calculations
-- [ ] Support for more AI models (Claude, Perplexity, etc.)
-- [ ] Advanced analytics and charts
-- [ ] Social sharing of water savings
-- [ ] Gamification elements
-- [ ] Export usage data
-- [ ] Customizable water bottle designs
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes with lowercase comments
-4. Submit a pull request
-
-## License
-
-MIT License
-
-## Inspiration
-
-Inspired by extensions like Opal (time tracking) and Grammarly (writing assistance), DropQuery focuses on making invisible environmental impacts visible and actionable.
-
+Run `./test-extension.sh` to check the manifest, files and JavaScript syntax.

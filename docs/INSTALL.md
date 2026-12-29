@@ -3,7 +3,7 @@
 ## Quick Start
 
 1. **Set up Supabase**:
-   - Go to your Supabase project: https://notfaymtecnsjzngmwma.supabase.co
+   - Go to your Supabase project: https://supabase.com/dashboard
    - Open the SQL Editor
    - Run the SQL commands from `supabase-schema.sql`
    - This creates the necessary tables for the extension

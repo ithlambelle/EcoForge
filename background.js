@@ -1,7 +1,10 @@
 // background.js - service worker for Supabase integration and notifications
 
-const SUPABASE_URL = 'https://notfaymtecnsjzngmwma.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_secret_IX93bvXG12Aaq74u55OfDw_J-tOW90I';
+// optional cloud sync: fill in both values from your own Supabase project.
+// only use a publishable key (sb_publishable_...) here. anything shipped in an
+// extension is public, so never use a secret or service_role key.
+const SUPABASE_URL = '';
+const SUPABASE_PUBLISHABLE_KEY = '';
 
 // comprehensive AI service API patterns for network monitoring
 const AI_API_PATTERNS = [
@@ -67,6 +70,8 @@ function detectAIModelFromURL(url) {
 
 // initialize supabase client (using fetch since we can't import in service worker)
 async function supabaseRequest(table, method = 'GET', data = null) {
+  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) return null;
+
   // silently fail if Supabase is not configured or tables don't exist
   // this allows the extension to work without Supabase
   try {
@@ -74,10 +79,9 @@ async function supabaseRequest(table, method = 'GET', data = null) {
     const options = {
       method,
       headers: {
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+        'apikey': SUPABASE_PUBLISHABLE_KEY,
         'Content-Type': 'application/json',
-        'Prefer': 'return=representation'
+        'Prefer': 'return=minimal'
       }
     };
     
@@ -93,7 +97,8 @@ async function supabaseRequest(table, method = 'GET', data = null) {
       }
       return null;
     }
-    return await response.json();
+    // writes use return=minimal, so only reads have a body
+    return method === 'GET' ? await response.json() : null;
   } catch (error) {
     // silently fail - Supabase is optional
     // only log if it's not a network/CORS error
@@ -160,15 +165,7 @@ async function updateCollectiveTotal(additionalUsage) {
   
   const newTotal = (collectiveTotal || 0) + additionalUsage;
   await chrome.storage.local.set({ collectiveTotal: newTotal });
-  
-  // save to Supabase
-  const totalRecord = {
-    total_usage: newTotal,
-    updated_at: new Date().toISOString()
-  };
-  
-  // try to update existing record or create new one
-  await supabaseRequest('collective_totals', 'POST', totalRecord);
+  // the shared total is updated by a database trigger when a query is inserted
 }
 
 // get collective total from Supabase

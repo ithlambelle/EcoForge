@@ -20,7 +20,7 @@ All tests passed:
 
 ### Step 3: Load Extension
 1. Click "Load unpacked" button
-2. Navigate to and select: `/Users/culubo/Desktop/waterer`
+2. Navigate to and select: the folder you cloned
 3. Extension should appear in the list!
 
 ## First Use
@@ -83,7 +83,7 @@ All tests passed:
 ## Supabase Setup (Optional)
 
 For cloud sync and collective totals:
-1. Go to: https://notfaymtecnsjzngmwma.supabase.co
+1. Go to: https://supabase.com/dashboard
 2. Open SQL Editor
 3. Run the SQL from `supabase-schema.sql`
 4. Extension will automatically sync data

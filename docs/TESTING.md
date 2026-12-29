@@ -47,7 +47,7 @@ Comment out icon references in `manifest.json` (lines 32-36 and 38-42) to test w
 2. Navigate to `chrome://extensions/`
 3. Enable "Developer mode" (toggle in top right)
 4. Click "Load unpacked"
-5. Select the `/Users/culubo/Desktop/waterer` directory
+5. Select the the folder you cloned directory
 6. Extension should appear in the list
 
 ### 3. Test Survey
